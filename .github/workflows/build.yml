@@ -1,4 +1,4 @@
-name: Raj AI Debug APK Build
+name: MISTY Android Debug APK Build
 
 on:
   push:
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   build-and-test:
-    name: Test & Assemble Raj AI Debug APK
+    name: Test & Assemble MISTY Debug APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -83,6 +83,8 @@ jobs:
 
       - name: Run Unit Tests & Assemble Debug APK
         working-directory: ${{ steps.project_dir.outputs.dir }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           chmod +x gradlew
           ./gradlew :app:testDebugUnitTest :app:assembleDebug --no-daemon
@@ -101,7 +103,7 @@ jobs:
       - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: raj-ai-debug-apk
+          name: misty-debug-apk
           path: ${{ steps.project_dir.outputs.dir }}/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 14
           compression-level: 0
@@ -116,6 +118,6 @@ jobs:
           TAG="latest-debug"
           gh release delete "$TAG" --yes 2>/dev/null || true
           gh release create "$TAG" app/build/outputs/apk/debug/app-debug.apk \
-            --title "Raj AI Debug APK (Latest)" \
+            --title "MISTY Debug APK (Latest)" \
             --notes "Direct app-debug.apk download (no ZIP extraction needed)." \
             --target "${{ github.sha }}"
